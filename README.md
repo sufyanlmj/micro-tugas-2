@@ -102,3 +102,4 @@ docker compose up --build
 | 6 | `POST /pembayaran` dengan token JWT valid | Pembayaran & Pesanan | `201 Created` |
 | 7 | `PUT /pembayaran/{id}/status` dengan token JWT kedaluwarsa | Pembayaran | `401 Unauthorized` |
 | 8 | `GET /pesanan/{id}` tanpa token JWT | Pesanan | `401 Unauthorized` |
+"# micro-tugas-2" 
