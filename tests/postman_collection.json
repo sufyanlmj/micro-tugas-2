@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "MKU321419 - 8 Skenario Integration Test API Gateway",
+    "description": "Koleksi Postman untuk menguji 8 skenario integration test pada API Gateway dan 3 Microservices (Katalog Produk, Pesanan, Pembayaran).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "validJwt", "value": "" },
+    { "key": "expiredJwt", "value": "" },
+    { "key": "produkId", "value": "PRD-001" },
+    { "key": "pesananId", "value": "ORD-001" },
+    { "key": "pembayaranId", "value": "PAY-001" }
+  ],
+  "item": [
+    {
+      "name": "0a. Generate Valid JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('validJwt', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"user_id\":\"USR-001\",\"name\":\"Ahmad Fauzi\",\"role\":\"customer\",\"expired\":false}" },
+        "url": "{{baseUrl}}/auth/token"
+      }
+    },
+    {
+      "name": "0b. Generate Expired JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('expiredJwt', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"user_id\":\"USR-001\",\"name\":\"Ahmad Fauzi\",\"role\":\"customer\",\"expired\":true}" },
+        "url": "{{baseUrl}}/auth/token"
+      }
+    },
+    {
+      "name": "1. GET /produk melalui gateway (200 OK)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/produk" }
+    },
+    {
+      "name": "2. POST /produk dengan data valid (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('produkId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"sku\":\"MON-004\",\"nama\":\"Monitor IPS 24 Inch\",\"kategori\":\"Elektronik\",\"harga\":2100000,\"stok\":25,\"deskripsi\":\"Monitor Full HD\"}" },
+        "url": "{{baseUrl}}/produk"
+      }
+    },
+    {
+      "name": "3. GET /produk/{id} dengan id tidak ada (404 Not Found)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/produk/PRD-999" }
+    },
+    {
+      "name": "4. POST /pesanan dengan token JWT valid (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('pesananId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{validJwt}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"produk_id\":\"{{produkId}}\",\"jumlah\":2,\"nama_pelanggan\":\"Ahmad Fauzi\"}" },
+        "url": "{{baseUrl}}/pesanan"
+      }
+    },
+    {
+      "name": "5. GET /pesanan/{id} dengan id tidak ada (404 Not Found)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{validJwt}}" }],
+        "url": "{{baseUrl}}/pesanan/ORD-999"
+      }
+    },
+    {
+      "name": "6. POST /pembayaran dengan token JWT valid (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('pembayaranId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{validJwt}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"pesanan_id\":\"{{pesananId}}\",\"metode_pembayaran\":\"QRIS\"}" },
+        "url": "{{baseUrl}}/pembayaran"
+      }
+    },
+    {
+      "name": "7. PUT /pembayaran/{id}/status dengan token JWT kedaluwarsa (401 Unauthorized)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{expiredJwt}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"status\":\"PAID\"}" },
+        "url": "{{baseUrl}}/pembayaran/{{pembayaranId}}/status"
+      }
+    },
+    {
+      "name": "8. GET /pesanan/{id} tanpa token JWT (401 Unauthorized)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/pesanan/{{pesananId}}" }
+    }
+  ]
+}

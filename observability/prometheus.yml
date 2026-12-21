@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:3000']
+
+  - job_name: 'katalog-produk-service'
+    static_configs:
+      - targets: ['katalog-produk:3001']
+
+  - job_name: 'pesanan-service'
+    static_configs:
+      - targets: ['pesanan:3002']
+
+  - job_name: 'pembayaran-service'
+    static_configs:
+      - targets: ['pembayaran:3003']

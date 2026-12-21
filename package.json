@@ -1,0 +1,24 @@
+{
+  "name": "ecommerce-microservices-gateway",
+  "version": "1.0.0",
+  "description": "Proyek Rancangan Kontrak REST API dan API Gateway untuk 3 Service (Katalog Produk, Pesanan, Pembayaran) dengan JWT dan Observability - MKU321419",
+  "main": "scripts/start-all.js",
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "start:gateway": "node gateway/server.js",
+    "start:produk": "node services/katalog-produk/server.js",
+    "start:pesanan": "node services/pesanan/server.js",
+    "start:pembayaran": "node services/pembayaran/server.js",
+    "test": "node tests/integration-test.js"
+  },
+  "keywords": [
+    "microservices",
+    "rest-api",
+    "api-gateway",
+    "jwt",
+    "openapi",
+    "observability",
+    "distributed-tracing"
+  ],
+  "license": "MIT"
+}

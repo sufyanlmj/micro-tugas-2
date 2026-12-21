@@ -1,0 +1,86 @@
+services:
+  katalog-produk:
+    build: .
+    container_name: katalog-produk-service
+    command: ["node", "services/katalog-produk/server.js"]
+    environment:
+      - PORT=3001
+      - GATEWAY_TRACE_URL=http://api-gateway:3000/internal/spans
+    networks:
+      - ecommerce-net
+
+  pesanan:
+    build: .
+    container_name: pesanan-service
+    command: ["node", "services/pesanan/server.js"]
+    environment:
+      - PORT=3002
+      - KATALOG_SERVICE_URL=http://katalog-produk:3001
+      - GATEWAY_TRACE_URL=http://api-gateway:3000/internal/spans
+      - JWT_SECRET=rahasia-jwt-ecommerce-mku321419-2026
+    depends_on:
+      - katalog-produk
+    networks:
+      - ecommerce-net
+
+  pembayaran:
+    build: .
+    container_name: pembayaran-service
+    command: ["node", "services/pembayaran/server.js"]
+    environment:
+      - PORT=3003
+      - PESANAN_SERVICE_URL=http://pesanan:3002
+      - GATEWAY_TRACE_URL=http://api-gateway:3000/internal/spans
+      - JWT_SECRET=rahasia-jwt-ecommerce-mku321419-2026
+    depends_on:
+      - pesanan
+    networks:
+      - ecommerce-net
+
+  api-gateway:
+    build: .
+    container_name: api-gateway
+    command: ["node", "gateway/server.js"]
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - KATALOG_SERVICE_URL=http://katalog-produk:3001
+      - PESANAN_SERVICE_URL=http://pesanan:3002
+      - PEMBAYARAN_SERVICE_URL=http://pembayaran:3003
+      - JWT_SECRET=rahasia-jwt-ecommerce-mku321419-2026
+    depends_on:
+      - katalog-produk
+      - pesanan
+      - pembayaran
+    networks:
+      - ecommerce-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api-gateway
+    networks:
+      - ecommerce-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3005:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+    networks:
+      - ecommerce-net
+
+networks:
+  ecommerce-net:
+    driver: bridge

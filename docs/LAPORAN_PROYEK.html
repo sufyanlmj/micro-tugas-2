@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Proyek MKU321419</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2.5cm 2.5cm 2.5cm 3cm;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000;
+      background: #ddd;
+      margin: 0;
+      padding: 20px 0;
+    }
+
+    .page {
+      width: 21cm;
+      min-height: 29.7cm;
+      margin: 0 auto 20px;
+      background: #fff;
+      padding: 2.5cm 2.5cm 2.5cm 3cm;
+      box-sizing: border-box;
+    }
+
+    .toolbar {
+      width: 21cm;
+      margin: 0 auto 10px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toolbar button {
+      font-size: 13px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 14pt;
+      text-align: center;
+      margin: 0 0 4px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: 12pt;
+      margin: 18px 0 6px;
+    }
+
+    h3 {
+      font-size: 12pt;
+      font-style: italic;
+      font-weight: normal;
+      margin: 10px 0 4px;
+    }
+
+    p {
+      margin: 0 0 8px;
+      text-align: justify;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 4px;
+      font-size: 11pt;
+    }
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 3px 6px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eee;
+      text-align: center;
+    }
+
+    .caption {
+      text-align: center;
+      font-size: 11pt;
+      margin: 2px 0 12px;
+    }
+
+    code,
+    pre {
+      font-family: "Courier New", monospace;
+      font-size: 10.5pt;
+    }
+
+    pre {
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 6px 0 10px;
+      white-space: pre-wrap;
+    }
+
+    .cover {
+      text-align: center;
+    }
+
+    .cover .title {
+      font-size: 16pt;
+      font-weight: bold;
+      margin-top: 30px;
+    }
+
+    .cover .logo {
+      margin: 50px auto;
+      width: 120px;
+      height: 120px;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10pt;
+    }
+
+    .cover table {
+      width: auto;
+      margin: 0 auto;
+      border: none;
+      font-size: 12pt;
+    }
+
+    .cover td {
+      border: none;
+      padding: 2px 6px;
+    }
+
+    .cover .inst {
+      margin-top: 80px;
+      font-weight: bold;
+      font-size: 13pt;
+    }
+
+    input.f {
+      font-family: inherit;
+      font-size: inherit;
+      border: none;
+      border-bottom: 1px dotted #888;
+      width: 240px;
+      outline: none;
+    }
+
+    ol,
+    ul {
+      margin: 0 0 8px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 3px;
+      text-align: justify;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .toolbar,
+      .toolbar-only {
+        display: none !important;
+      }
+
+      .page {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        page-break-after: always;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+      }
+
+      input.f {
+        border: none;
+      }
+
+      input.f::placeholder {
+        color: transparent;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="toolbar">
+    <span>Isi identitas pada halaman sampul, lalu cetak (Ctrl+P &rarr; Save as PDF).</span>
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <!-- SAMPUL -->
+  <div class="page cover">
+    <div class="title">LAPORAN PROYEK<br />RANCANGAN KONTRAK REST API DAN API GATEWAY<br />UNTUK 3 SERVICE</div>
+    <p style="text-align:center;margin-top:10px;">Disusun untuk memenuhi tugas mata kuliah MKU321419</p>
+    <div class="logo">Logo UNUJA</div>
+    <p style="text-align:center;">Disusun oleh:</p>
+    <table>
+      <tr>
+        <td>1.</td>
+        <td><input class="f" data-key="nama1" placeholder="Nama mahasiswa 1" /></td>
+        <td><input class="f" style="width:130px" data-key="nim1" placeholder="NIM" /></td>
+      </tr>
+      <tr>
+        <td>2.</td>
+        <td><input class="f" data-key="nama2" placeholder="Nama mahasiswa 2" /></td>
+        <td><input class="f" style="width:130px" data-key="nim2" placeholder="NIM" /></td>
+      </tr>
+    </table>
+    <p style="text-align:center;margin-top:16px;">Dosen Pengampu: <input class="f" data-key="dosen"
+        placeholder="Nama dosen" /></p>
+    <div class="inst">PROGRAM STUDI <input class="f" style="width:200px;font-weight:bold;text-align:center"
+        data-key="prodi" placeholder="NAMA PRODI" /><br />FAKULTAS TEKNIK<br />UNIVERSITAS NURUL JADID<br />2026</div>
+  </div>
+
+  <!-- ISI -->
+  <div class="page">
+    <h1>Proyek Rancangan Kontrak REST API dan API Gateway untuk 3 Service</h1>
+    <p style="text-align:center;">Repositori: <input class="f" style="width:330px" data-key="repo"
+        placeholder="https://github.com/..." /></p>
+
+    <h2>A. Pendahuluan</h2>
+    <p>Proyek ini membangun sistem e-commerce sederhana yang terdiri dari tiga service terpisah, yaitu Katalog Produk,
+      Pesanan, dan Pembayaran. Setiap service menyediakan lima endpoint REST. Klien hanya mengakses sistem melalui API
+      Gateway pada port 3000, sedangkan ketiga service berjalan pada port 3001, 3002, dan 3003. Service Pesanan dan
+      Pembayaran dilindungi dengan JWT, dan seluruh komponen dilengkapi lima metrik observability serta pelacakan
+      (trace) request antar service.</p>
+    <p>Implementasi menggunakan Node.js tanpa framework tambahan. Kontrak API ditulis dalam OpenAPI 3.0 pada berkas
+      <code>openapi/openapi.yaml</code>.</p>
+
+    <h2>B. Jawaban Butir Soal</h2>
+
+    <h3>1. Alasan pembagian domain menjadi 3 service dan batas entitas</h3>
+    <p>Domain e-commerce dibagi menjadi tiga service karena masing-masing memiliki tanggung jawab bisnis yang berbeda:
+    </p>
+    <ol type="a">
+      <li>Katalog Produk lebih banyak melayani permintaan baca dan bersifat publik, sehingga tidak memerlukan
+        autentikasi.</li>
+      <li>Pesanan dan Pembayaran menyangkut transaksi pengguna sehingga harus dilindungi JWT. Pemisahan ini membuat
+        pengamanan cukup diterapkan pada service yang memerlukannya.</li>
+      <li>Perubahan pada satu service, misalnya penambahan metode pembayaran, tidak memengaruhi service lain.</li>
+      <li>Jika satu service bermasalah, service lain tetap dapat berjalan. Misalnya, ketika Pembayaran gangguan,
+        pengguna masih bisa melihat katalog.</li>
+    </ol>
+    <p>Setiap service hanya memiliki dan mengubah datanya sendiri. Hubungan antar service dilakukan melalui ID referensi
+      dan pemanggilan REST, bukan dengan berbagi data secara langsung.</p>
+    <table>
+      <tr>
+        <th>No</th>
+        <th>Service</th>
+        <th>Entitas</th>
+        <th>Atribut</th>
+        <th>Tanggung Jawab</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Katalog Produk (3001)</td>
+        <td>Produk</td>
+        <td>id, sku, nama, kategori, harga, stok, deskripsi</td>
+        <td>Mengelola data produk, harga, dan stok.</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Pesanan (3002)</td>
+        <td>Pesanan</td>
+        <td>id, user_id, produk_id, jumlah, harga_satuan, total_harga, status</td>
+        <td>Mengelola pesanan pelanggan. Data produk diambil dari Katalog Produk melalui <code>GET /produk/{id}</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Pembayaran (3003)</td>
+        <td>Pembayaran</td>
+        <td>id, pesanan_id, metode_pembayaran, jumlah_bayar, status, paid_at</td>
+        <td>Mengelola transaksi pembayaran. Data tagihan diambil dari Pesanan melalui <code>GET /pesanan/{id}</code>.
+        </td>
+      </tr>
+    </table>
+    <div class="caption">Tabel 1. Dekomposisi service dan batas entitas</div>
+
+    <h3>2. Lima endpoint Service Katalog Produk</h3>
+    <table>
+      <tr>
+        <th>No</th>
+        <th>Method</th>
+        <th>Endpoint</th>
+        <th>Keterangan</th>
+        <th>Status Sukses</th>
+        <th>Status Gagal</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>GET</td>
+        <td>/produk</td>
+        <td>Menampilkan daftar produk</td>
+        <td>200 OK</td>
+        <td>500 Internal Server Error</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>POST</td>
+        <td>/produk</td>
+        <td>Menambah produk baru</td>
+        <td>201 Created</td>
+        <td>400 Bad Request</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>GET</td>
+        <td>/produk/{id}</td>
+        <td>Menampilkan detail produk</td>
+        <td>200 OK</td>
+        <td>404 Not Found</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>PUT</td>
+        <td>/produk/{id}</td>
+        <td>Mengubah data produk</td>
+        <td>200 OK</td>
+        <td>400 Bad Request, 404 Not Found</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>DELETE</td>
+        <td>/produk/{id}</td>
+        <td>Menghapus produk</td>
+        <td>200 OK</td>
+        <td>404 Not Found</td>
+      </tr>
+    </table>
+    <div class="caption">Tabel 2. Kontrak endpoint Service Katalog Produk</div>
+    <p>Contoh skema JSON request <code>POST /produk</code>:</p>
+    <pre>{
+  "nama": "Monitor IPS 24 Inch",
+  "kategori": "Elektronik",
+  "harga": 2100000,
+  "stok": 25
+}</pre>
+    <p>Service Pesanan menyediakan <code>GET /pesanan</code>, <code>POST /pesanan</code>,
+      <code>GET /pesanan/{id}</code>, <code>PUT /pesanan/{id}/status</code>, dan <code>DELETE /pesanan/{id}</code>.
+      Service Pembayaran menyediakan <code>GET /pembayaran</code>, <code>POST /pembayaran</code>,
+      <code>GET /pembayaran/{id}</code>, <code>PUT /pembayaran/{id}/status</code>, dan
+      <code>DELETE /pembayaran/{id}</code>. Semua endpoint kedua service tersebut mengembalikan 401 Unauthorized jika
+      token tidak valid.</p>
+
+    <h3>3. Alur request melalui API Gateway</h3>
+    <p><b>a. Membuat pesanan.</b> Klien mengirim <code>POST /pesanan</code> ke gateway dengan header
+      <code>Authorization: Bearer &lt;token&gt;</code>. Gateway meneruskan request ke Service Pesanan beserta header
+      <code>X-Trace-Id</code>. Service Pesanan memeriksa token, lalu memanggil <code>GET /produk/{id}</code> ke Katalog
+      Produk untuk memastikan produk ada dan stok cukup. Jika valid, pesanan disimpan dan klien menerima 201 Created.
+    </p>
+    <p><b>b. Membuat pembayaran.</b> Klien mengirim <code>POST /pembayaran</code> ke gateway. Gateway meneruskan ke
+      Service Pembayaran, yang memeriksa token lalu memanggil <code>GET /pesanan/{id}</code> ke Service Pesanan untuk
+      mengambil total tagihan. Pembayaran kemudian dicatat dan klien menerima 201 Created.</p>
+    <p>Hasil pengujian delapan skenario menggunakan curl dan skrip pengujian:</p>
+    <table>
+      <tr>
+        <th>No</th>
+        <th>Skenario</th>
+        <th>Service Terlibat</th>
+        <th>Ekspektasi</th>
+        <th>Hasil</th>
+        <th>Ket.</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>GET /produk melalui gateway</td>
+        <td>Katalog Produk</td>
+        <td>200 OK</td>
+        <td>200 OK</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>POST /produk dengan data valid</td>
+        <td>Katalog Produk</td>
+        <td>201 Created</td>
+        <td>201 Created</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>GET /produk/{id} dengan id tidak ada</td>
+        <td>Katalog Produk</td>
+        <td>404 Not Found</td>
+        <td>404 Not Found</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>POST /pesanan dengan token JWT valid</td>
+        <td>Pesanan dan Katalog Produk</td>
+        <td>201 Created</td>
+        <td>201 Created</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>GET /pesanan/{id} dengan id tidak ada</td>
+        <td>Pesanan</td>
+        <td>404 Not Found</td>
+        <td>404 Not Found</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>POST /pembayaran dengan token JWT valid</td>
+        <td>Pembayaran dan Pesanan</td>
+        <td>201 Created</td>
+        <td>201 Created</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>PUT /pembayaran/{id}/status dengan token JWT kedaluwarsa</td>
+        <td>Pembayaran</td>
+        <td>401 Unauthorized</td>
+        <td>401 Unauthorized</td>
+        <td>Sesuai</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>GET /pesanan/{id} tanpa token JWT</td>
+        <td>Pesanan</td>
+        <td>401 Unauthorized</td>
+        <td>401 Unauthorized</td>
+        <td>Sesuai</td>
+      </tr>
+    </table>
+    <div class="caption">Tabel 3. Hasil integration test</div>
+
+    <h3>4. Verifikasi JWT pada Service Pembayaran</h3>
+    <p>Token menggunakan algoritma HS256 dengan kunci rahasia yang sama antara gateway dan service. Setiap request ke
+      Service Pembayaran diperiksa dengan fungsi <code>verifyJwt()</code> pada <code>shared/jwt.js</code> melalui
+      langkah berikut:</p>
+    <ol>
+      <li>Mengambil token dari header <code>Authorization: Bearer &lt;token&gt;</code>. Jika tidak ada, request ditolak
+        dengan 401.</li>
+      <li>Memecah token menjadi tiga bagian (header, payload, signature) dan memastikan algoritma pada header adalah
+        HS256.</li>
+      <li>Menghitung ulang signature dengan HMAC-SHA256 atas <code>header.payload</code> menggunakan kunci rahasia, lalu
+        membandingkannya dengan signature pada token. Jika berbeda, token dianggap palsu atau telah diubah, sehingga
+        ditolak dengan 401.</li>
+      <li>Membaca klaim <code>exp</code> dari payload dan membandingkannya dengan waktu saat ini. Jika waktu sekarang
+        sudah melewati <code>exp</code>, token kedaluwarsa dan request ditolak dengan 401.</li>
+    </ol>
+    <p>Potongan kode pemeriksaan klaim <code>exp</code>:</p>
+    <pre>const nowSec = Math.floor(Date.now() / 1000);
+if (nowSec >= payload.exp) {
+  return { valid: false, reason: 'token_expired' };
+}</pre>
+    <p>Contoh respons pada skenario 7 (token kedaluwarsa):</p>
+    <pre>HTTP/1.1 401 Unauthorized
+{
+  "status": "error",
+  "error": "UNAUTHORIZED",
+  "reason": "token_expired",
+  "message": "Token JWT sudah kedaluwarsa."
+}</pre>
+
+    <h3>5. Metrik observability dan trace antar service</h3>
+    <p>Setiap service menyediakan endpoint <code>/metrics</code> dalam format Prometheus. Ringkasannya ditampilkan pada
+      dasbor di <code>http://localhost:3000/dashboard</code>.</p>
+    <table>
+      <tr>
+        <th>No</th>
+        <th>Metrik</th>
+        <th>Jenis</th>
+        <th>Keterangan</th>
+        <th>Nilai</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>http_requests_total</td>
+        <td>Counter</td>
+        <td>Jumlah request yang diterima</td>
+        <td>20</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>http_request_duration_ms</td>
+        <td>Histogram</td>
+        <td>Waktu proses request (ms)</td>
+        <td>rata-rata 7,6 ms</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>http_errors_total</td>
+        <td>Counter</td>
+        <td>Jumlah respons 4xx dan 5xx</td>
+        <td>8</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>jwt_auth_failures_total</td>
+        <td>Counter</td>
+        <td>Jumlah penolakan token JWT</td>
+        <td>2</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>inter_service_calls_total</td>
+        <td>Counter</td>
+        <td>Jumlah pemanggilan antar service</td>
+        <td>10</td>
+      </tr>
+    </table>
+    <div class="caption">Tabel 4. Lima metrik observability (setelah 8 skenario dijalankan)</div>
+    <p>Trace dibuat dengan meneruskan header <code>X-Trace-Id</code> dari gateway ke setiap service. Berikut trace pada
+      skenario 6 (<code>POST /pembayaran</code>):</p>
+    <table>
+      <tr>
+        <th>Urutan</th>
+        <th>Service</th>
+        <th>Operasi</th>
+        <th>Mulai</th>
+        <th>Durasi</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>api-gateway</td>
+        <td>POST /pembayaran</td>
+        <td>0 ms</td>
+        <td>23 ms</td>
+        <td>201</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>pembayaran-service</td>
+        <td>POST /pembayaran</td>
+        <td>6 ms</td>
+        <td>15 ms</td>
+        <td>201</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>pesanan-service</td>
+        <td>GET /pesanan/{id}</td>
+        <td>16 ms</td>
+        <td>1 ms</td>
+        <td>200</td>
+      </tr>
+    </table>
+    <div class="caption">Tabel 5. Trace request antar service</div>
+    <p>Tangkapan layar dasbor disertakan pada lampiran.</p>
+
+    <h2>C. Kesimpulan</h2>
+    <p>Tiga service berhasil dihubungkan melalui API Gateway dengan lima endpoint REST per service sesuai kontrak
+      OpenAPI 3.0. Kedelapan skenario integration test menghasilkan status code sesuai ekspektasi. JWT berhasil menolak
+      request tanpa token dan dengan token kedaluwarsa, dan lima metrik serta trace antar service dapat dipantau melalui
+      dasbor.</p>
+
+    <h2>Lampiran</h2>
+    <p>Tangkapan layar dasbor observability:</p>
+    <div id="shots"></div>
+    <label class="toolbar-only"
+      style="display:block;border:1px dashed #888;padding:20px;text-align:center;font-family:Arial;font-size:12px;cursor:pointer;">Klik
+      untuk memilih gambar tangkapan layar (bisa lebih dari satu)<input type="file" accept="image/*" multiple
+        style="display:none" onchange="addShots(this.files)" /></label>
+  </div>
+
+  <script>
+    function addShots(files) {
+      Array.prototype.forEach.call(files, function (file) {
+        var r = new FileReader();
+        r.onload = function () {
+          var list = JSON.parse(localStorage.getItem('laporan_shots') || '[]');
+          list.push(r.result);
+          try { localStorage.setItem('laporan_shots', JSON.stringify(list)); } catch (e) { }
+          renderShots(list);
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    function renderShots(list) {
+      document.getElementById('shots').innerHTML = list.map(function (src, i) {
+        return '<figure style="margin:0 0 10px;text-align:center"><img src="' + src + '" style="max-width:100%;border:1px solid #000"/><figcaption class="caption">Gambar ' + (i + 1) + '. Dasbor observability <a href="#" class="toolbar-only" onclick="delShot(' + i + ');return false;">[hapus]</a></figcaption></figure>';
+      }).join('');
+    }
+    function delShot(i) {
+      var list = JSON.parse(localStorage.getItem('laporan_shots') || '[]');
+      list.splice(i, 1);
+      localStorage.setItem('laporan_shots', JSON.stringify(list));
+      renderShots(list);
+    }
+    renderShots(JSON.parse(localStorage.getItem('laporan_shots') || '[]'));
+    document.querySelectorAll('input.f').forEach(function (el) {
+      var k = 'laporan_' + el.dataset.key;
+      el.value = localStorage.getItem(k) || '';
+      el.addEventListener('input', function () { localStorage.setItem(k, el.value); });
+    });
+  </script>
+</body>
+
+</html>

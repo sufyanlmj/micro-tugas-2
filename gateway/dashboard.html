@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dasbor Observability - E-Commerce</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; color: #222; background: #f4f5f7; }
+  header { background: #fff; border-bottom: 1px solid #ddd; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .status { font-size: 12px; color: #2e7d32; margin-right: 12px; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid #bbb; background: #fff; border-radius: 4px; cursor: pointer; }
+  button:hover { background: #f0f0f0; }
+  button.primary { background: #1565c0; border-color: #1565c0; color: #fff; }
+  button.primary:hover { background: #0d47a1; }
+  button:disabled { opacity: .6; cursor: default; }
+  main { padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+  nav { display: flex; gap: 2px; border-bottom: 1px solid #ccc; margin-bottom: 16px; }
+  nav a { padding: 8px 14px; color: #555; text-decoration: none; cursor: pointer; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; margin-bottom: -1px; }
+  nav a.active { background: #fff; border-color: #ccc; color: #111; font-weight: 600; }
+  .panel { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 14px 16px; margin-bottom: 16px; }
+  .panel h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }
+  .panel .hint { font-size: 12px; color: #777; margin: -6px 0 10px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 12px 14px; }
+  .stat .label { font-size: 12px; color: #666; }
+  .stat .value { font-size: 26px; font-weight: 600; margin: 4px 0 2px; }
+  .stat .name { font-family: Consolas, monospace; font-size: 11px; color: #888; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid #e5e5e5; padding: 7px 8px; text-align: left; }
+  th { background: #fafafa; font-weight: 600; color: #444; }
+  code, .mono { font-family: Consolas, monospace; font-size: 12px; }
+  .ok { color: #2e7d32; font-weight: 600; }
+  .err { color: #c62828; font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .traces { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+  .tlist { max-height: 520px; overflow-y: auto; border: 1px solid #e5e5e5; }
+  .titem { padding: 8px 10px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 12.5px; }
+  .titem:hover { background: #f7f7f7; }
+  .titem.sel { background: #e3f2fd; }
+  .titem .op { font-weight: 600; }
+  .titem .meta { color: #777; font-size: 11.5px; margin-top: 2px; }
+  .span { display: grid; grid-template-columns: 160px 210px 1fr 60px; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; border-bottom: 1px dashed #eee; }
+  .track { background: #f0f0f0; height: 14px; position: relative; }
+  .bar { position: absolute; top: 0; bottom: 0; min-width: 3px; }
+  .c-gw { background: #5c6bc0; } .c-pr { background: #26a69a; } .c-ps { background: #66bb6a; } .c-pb { background: #ffa726; }
+  .empty { color: #888; padding: 20px; text-align: center; }
+  .hidden { display: none; }
+  label { font-size: 12px; color: #555; display: block; margin-bottom: 3px; }
+  input, select, textarea { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid #bbb; border-radius: 3px; width: 100%; }
+  textarea { font-family: Consolas, monospace; font-size: 12px; height: 120px; }
+  pre.out { background: #fafafa; border: 1px solid #ddd; padding: 10px; font-size: 12px; max-height: 340px; overflow: auto; margin: 0; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fg { margin-bottom: 10px; }
+  @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .row2, .traces, .form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Dasbor Observability</h1>
+    <div class="sub">API Gateway :3000 &middot; Katalog Produk :3001 &middot; Pesanan :3002 &middot; Pembayaran :3003</div>
+  </div>
+  <div>
+    <span class="status" id="status">-</span>
+    <button onclick="loadAll()">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <nav>
+    <a class="active" data-t="metrik">Metrik</a>
+    <a data-t="trace">Trace</a>
+    <a data-t="test">Pengujian</a>
+    <a data-t="endpoint">Endpoint</a>
+  </nav>
+
+  <!-- METRIK -->
+  <section id="t-metrik">
+    <div class="stats" id="stats"></div>
+    <div class="row2">
+      <div class="panel">
+        <h2>Metrik per service</h2>
+        <table>
+          <thead><tr><th>Service</th><th>Request</th><th>Rata-rata (ms)</th><th>Error</th><th>JWT ditolak</th><th>Panggilan keluar</th></tr></thead>
+          <tbody id="svc"></tbody>
+        </table>
+        <p class="hint" style="margin:10px 0 0;">Data mentah format Prometheus: <a href="/metrics" target="_blank">/metrics</a></p>
+      </div>
+      <div class="panel">
+        <h2>Status service</h2>
+        <table><tbody id="health"></tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Trace terakhir antar service</h2>
+      <div id="latest"></div>
+    </div>
+  </section>
+
+  <!-- TRACE -->
+  <section id="t-trace" class="hidden">
+    <div class="panel">
+      <h2>Daftar trace</h2>
+      <p class="hint"><label style="display:inline;"><input type="checkbox" id="multi" style="width:auto" onchange="renderList()" /> tampilkan hanya trace yang melewati lebih dari satu service</label></p>
+      <div class="traces">
+        <div class="tlist" id="tlist"></div>
+        <div id="tdetail"><div class="empty">Pilih trace.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENGUJIAN -->
+  <section id="t-test" class="hidden">
+    <div class="panel">
+      <h2>Integration test (8 skenario)</h2>
+      <p class="hint">Menjalankan 8 skenario dari tabel soal melalui API Gateway.</p>
+      <button class="primary" id="btnRun" onclick="runTests()">Jalankan</button>
+      <table style="margin-top:12px;">
+        <thead><tr><th>No</th><th>Skenario</th><th>Service</th><th>Ekspektasi</th><th>Hasil</th><th>Trace ID</th><th></th></tr></thead>
+        <tbody id="tests"><tr><td colspan="7" class="empty">Belum dijalankan.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Kirim request manual</h2>
+      <div class="form">
+        <div>
+          <div class="fg" style="display:grid;grid-template-columns:110px 1fr;gap:8px;">
+            <div><label>Method</label><select id="m"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+            <div><label>Path</label><input id="p" value="/produk" /></div>
+          </div>
+          <div class="fg"><label>Token</label>
+            <select id="a"><option value="none">Tanpa token</option><option value="valid">Token valid</option><option value="expired">Token kedaluwarsa</option></select>
+          </div>
+          <div class="fg"><label>Body (JSON)</label><textarea id="b">{
+  "nama": "Flashdisk 64GB",
+  "kategori": "Aksesoris",
+  "harga": 85000,
+  "stok": 100
+}</textarea></div>
+          <button class="primary" onclick="sendReq()">Kirim</button>
+        </div>
+        <div>
+          <label>Respons <span id="rs"></span></label>
+          <pre class="out" id="ro">-</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDPOINT -->
+  <section id="t-endpoint" class="hidden">
+    <div class="panel">
+      <h2>Daftar endpoint</h2>
+      <p class="hint">Spesifikasi lengkap: openapi/openapi.yaml</p>
+      <table>
+        <thead><tr><th>Service</th><th>Method</th><th>Endpoint</th><th>JWT</th><th>Keterangan</th><th>Sukses</th><th>Gagal</th></tr></thead>
+        <tbody id="ep"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+var traces = [], selected = null;
+
+var EP = [
+  ['Katalog Produk','GET','/produk','-','Daftar produk','200','500'],
+  ['Katalog Produk','POST','/produk','-','Tambah produk','201','400'],
+  ['Katalog Produk','GET','/produk/{id}','-','Detail produk','200','404'],
+  ['Katalog Produk','PUT','/produk/{id}','-','Ubah produk','200','400, 404'],
+  ['Katalog Produk','DELETE','/produk/{id}','-','Hapus produk','200','404'],
+  ['Pesanan','GET','/pesanan','Ya','Daftar pesanan','200','401'],
+  ['Pesanan','POST','/pesanan','Ya','Buat pesanan','201','400, 401, 404'],
+  ['Pesanan','GET','/pesanan/{id}','Ya','Detail pesanan','200','401, 404'],
+  ['Pesanan','PUT','/pesanan/{id}/status','Ya','Ubah status pesanan','200','400, 401, 404'],
+  ['Pesanan','DELETE','/pesanan/{id}','Ya','Hapus pesanan','200','401, 404'],
+  ['Pembayaran','GET','/pembayaran','Ya','Daftar pembayaran','200','401'],
+  ['Pembayaran','POST','/pembayaran','Ya','Buat pembayaran','201','400, 401, 404'],
+  ['Pembayaran','GET','/pembayaran/{id}','Ya','Detail pembayaran','200','401, 404'],
+  ['Pembayaran','PUT','/pembayaran/{id}/status','Ya','Ubah status pembayaran','200','400, 401, 404'],
+  ['Pembayaran','DELETE','/pembayaran/{id}','Ya','Hapus pembayaran','200','401, 404']
+];
+document.getElementById('ep').innerHTML = EP.map(function (e) {
+  return '<tr><td>' + e[0] + '</td><td class="mono">' + e[1] + '</td><td class="mono">' + e[2] + '</td><td>' + e[3] + '</td><td>' + e[4] + '</td><td>' + e[5] + '</td><td>' + e[6] + '</td></tr>';
+}).join('');
+
+document.querySelectorAll('nav a').forEach(function (a) {
+  a.onclick = function () { showTab(a.dataset.t); };
+});
+function showTab(t) {
+  document.querySelectorAll('nav a').forEach(function (x) { x.classList.toggle('active', x.dataset.t === t); });
+  document.querySelectorAll('main > section').forEach(function (s) { s.classList.toggle('hidden', s.id !== 't-' + t); });
+}
+
+function color(s) {
+  if (s.indexOf('gateway') >= 0) return 'c-gw';
+  if (s.indexOf('katalog') >= 0) return 'c-pr';
+  if (s.indexOf('pesanan') >= 0) return 'c-ps';
+  return 'c-pb';
+}
+
+function waterfall(t) {
+  if (!t) return '<div class="empty">Belum ada trace.</div>';
+  var total = Math.max(t.totalDurationMs, 1);
+  var html = '<p class="mono" style="margin:0 0 8px;">Trace ID: ' + t.traceId + ' &middot; ' + t.spanCount + ' span &middot; ' + t.totalDurationMs + ' ms</p>';
+  t.spans.forEach(function (s) {
+    var l = Math.min(95, s.offsetMs / total * 100);
+    var w = Math.max(1, Math.min(100 - l, Math.max(s.durationMs, 0.5) / total * 100));
+    html += '<div class="span"><div>' + (s.parentSpanId ? '&nbsp;&nbsp;' : '') + s.service + '</div>' +
+      '<div class="mono">' + s.operation.replace(/ -> .*/, '') + ' <span class="' + (s.statusCode >= 400 ? 'err' : 'ok') + '">' + s.statusCode + '</span></div>' +
+      '<div class="track"><div class="bar ' + color(s.service) + '" style="left:' + l + '%;width:' + w + '%"></div></div>' +
+      '<div class="mono" style="text-align:right">' + s.durationMs + ' ms</div></div>';
+  });
+  return html;
+}
+
+function renderList() {
+  var multi = document.getElementById('multi').checked;
+  var list = multi ? traces.filter(function (t) { return t.services.length > 2; }) : traces;
+  if (!list.length) { document.getElementById('tlist').innerHTML = '<div class="empty">Kosong.</div>'; document.getElementById('tdetail').innerHTML = ''; return; }
+  if (!selected || !list.some(function (t) { return t.traceId === selected; })) selected = list[0].traceId;
+  document.getElementById('tlist').innerHTML = list.map(function (t) {
+    return '<div class="titem' + (t.traceId === selected ? ' sel' : '') + '" onclick="pick(\'' + t.traceId + '\')">' +
+      '<div class="op">' + t.rootOperation.replace(/ -> .*/, '') + '</div>' +
+      '<div class="meta">' + t.traceId.slice(0, 16) + ' &middot; ' + t.services.length + ' service &middot; ' + t.totalDurationMs + ' ms</div></div>';
+  }).join('');
+  document.getElementById('tdetail').innerHTML = waterfall(list.find(function (t) { return t.traceId === selected; }));
+}
+function pick(id) { selected = id; renderList(); }
+function openTrace(id) { selected = id; document.getElementById('multi').checked = false; showTab('trace'); renderList(); }
+
+function loadAll() {
+  Promise.all([
+    fetch('/health').then(function (r) { return r.json(); }),
+    fetch('/observability/metrics').then(function (r) { return r.json(); }),
+    fetch('/observability/traces').then(function (r) { return r.json(); })
+  ]).then(function (res) {
+    var h = res[0], m = res[1], tr = res[2];
+    var up = h.services.filter(function (s) { return s.status === 'UP'; }).length + 1;
+    document.getElementById('status').textContent = up + ' dari 4 service aktif';
+    var rows = [['api-gateway', '3000', 'UP']].concat(h.services.map(function (s) {
+      return [s.service, s.service.indexOf('katalog') >= 0 ? '3001' : s.service.indexOf('pesanan') >= 0 ? '3002' : '3003', s.status];
+    }));
+    document.getElementById('health').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="mono">:' + r[1] + '</td><td class="' + (r[2] === 'UP' ? 'ok' : 'err') + '">' + r[2] + '</td></tr>';
+    }).join('');
+
+    var s = m.five_metrics_summary;
+    var cards = [
+      ['Total request', s.http_requests_total, 'http_requests_total'],
+      ['Rata-rata latensi', s.http_request_duration_avg_ms + ' ms', 'http_request_duration_ms'],
+      ['Error (4xx/5xx)', s.http_errors_total, 'http_errors_total'],
+      ['Token JWT ditolak', s.jwt_auth_failures_total, 'jwt_auth_failures_total'],
+      ['Panggilan antar service', s.inter_service_calls_total, 'inter_service_calls_total']
+    ];
+    document.getElementById('stats').innerHTML = cards.map(function (c) {
+      return '<div class="stat"><div class="label">' + c[0] + '</div><div class="value">' + c[1] + '</div><div class="name">' + c[2] + '</div></div>';
+    }).join('');
+
+    document.getElementById('svc').innerHTML = m.per_service.map(function (p) {
+      var x = p.metrics || {};
+      return '<tr><td>' + p.service + '</td><td>' + (x.http_requests_total || 0) + '</td><td>' + (x.http_request_duration_avg_ms || 0) + '</td><td>' + (x.http_errors_total || 0) + '</td><td>' + (x.jwt_auth_failures_total || 0) + '</td><td>' + (x.inter_service_calls_total || 0) + '</td></tr>';
+    }).join('');
+
+    traces = tr.traces || [];
+    document.getElementById('latest').innerHTML = waterfall(traces.find(function (t) { return t.services.length > 2; }) || traces[0]);
+    renderList();
+  }).catch(function () {
+    document.getElementById('status').textContent = 'gateway tidak dapat dihubungi';
+  });
+}
+
+function token(expired) {
+  return fetch('/auth/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expired: expired }) })
+    .then(function (r) { return r.json(); }).then(function (j) { return j.access_token; });
+}
+
+async function runTests() {
+  var btn = document.getElementById('btnRun');
+  btn.disabled = true; btn.textContent = 'Menjalankan...';
+  var valid = await token(false), expired = await token(true);
+  var out = [], ids = { produk: 'PRD-001', pesanan: 'ORD-001', bayar: 'PAY-001' };
+  async function run(no, name, svc, exp, url, opt) {
+    var r = await fetch(url, opt || {});
+    var j = await r.json().catch(function () { return {}; });
+    out.push([no, name, svc, exp, r.status, r.headers.get('x-trace-id') || '-']);
+    return j;
+  }
+  var J = { 'Content-Type': 'application/json' };
+  function auth(t) { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }; }
+
+  await run(1, 'GET /produk melalui gateway', 'Katalog Produk', 200, '/produk');
+  var r2 = await run(2, 'POST /produk dengan data valid', 'Katalog Produk', 201, '/produk', { method: 'POST', headers: J, body: JSON.stringify({ nama: 'Monitor IPS 24 Inch', kategori: 'Elektronik', harga: 2100000, stok: 25 }) });
+  if (r2.data) ids.produk = r2.data.id;
+  await run(3, 'GET /produk/{id} dengan id tidak ada', 'Katalog Produk', 404, '/produk/PRD-999');
+  var r4 = await run(4, 'POST /pesanan dengan token JWT valid', 'Pesanan, Katalog Produk', 201, '/pesanan', { method: 'POST', headers: auth(valid), body: JSON.stringify({ produk_id: ids.produk, jumlah: 2 }) });
+  if (r4.data) ids.pesanan = r4.data.id;
+  await run(5, 'GET /pesanan/{id} dengan id tidak ada', 'Pesanan', 404, '/pesanan/ORD-999', { headers: auth(valid) });
+  var r6 = await run(6, 'POST /pembayaran dengan token JWT valid', 'Pembayaran, Pesanan', 201, '/pembayaran', { method: 'POST', headers: auth(valid), body: JSON.stringify({ pesanan_id: ids.pesanan, metode_pembayaran: 'QRIS' }) });
+  if (r6.data) ids.bayar = r6.data.id;
+  await run(7, 'PUT /pembayaran/{id}/status dengan token kedaluwarsa', 'Pembayaran', 401, '/pembayaran/' + ids.bayar + '/status', { method: 'PUT', headers: auth(expired), body: JSON.stringify({ status: 'PAID' }) });
+  await run(8, 'GET /pesanan/{id} tanpa token JWT', 'Pesanan', 401, '/pesanan/' + ids.pesanan);
+
+  document.getElementById('tests').innerHTML = out.map(function (o) {
+    var pass = o[3] === o[4];
+    return '<tr><td>' + o[0] + '</td><td>' + o[1] + '</td><td>' + o[2] + '</td><td>' + o[3] + '</td><td>' + o[4] + '</td>' +
+      '<td><a href="#" class="mono" onclick="openTrace(\'' + o[5] + '\');return false;">' + o[5].slice(0, 12) + '</a></td>' +
+      '<td class="' + (pass ? 'ok' : 'err') + '">' + (pass ? 'Sesuai' : 'Tidak sesuai') + '</td></tr>';
+  }).join('');
+  btn.disabled = false; btn.textContent = 'Jalankan';
+  setTimeout(loadAll, 300);
+}
+
+async function sendReq() {
+  var m = document.getElementById('m').value, p = document.getElementById('p').value || '/produk', a = document.getElementById('a').value;
+  var h = {};
+  if (a !== 'none') h.Authorization = 'Bearer ' + await token(a === 'expired');
+  var opt = { method: m, headers: h };
+  if (m === 'POST' || m === 'PUT') { h['Content-Type'] = 'application/json'; opt.body = document.getElementById('b').value; }
+  var r = await fetch(p, opt);
+  var j = await r.json().catch(function () { return {}; });
+  document.getElementById('rs').innerHTML = '&middot; <span class="' + (r.status >= 400 ? 'err' : 'ok') + '">' + r.status + '</span>';
+  document.getElementById('ro').textContent = JSON.stringify(j, null, 2);
+  setTimeout(loadAll, 300);
+}
+
+loadAll();
+setInterval(loadAll, 10000);
+</script>
+</body>
+</html>

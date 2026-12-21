@@ -1,0 +1,585 @@
+openapi: 3.0.3
+info:
+  title: E-Commerce Microservices REST API via API Gateway
+  version: 1.0.0
+  description: |
+    Kontrak REST API untuk proyek MKU321419 (Proyek Rancangan Kontrak REST API dan API Gateway untuk 3 Service).
+    Seluruh permintaan klien masuk melalui satu pintu masuk yaitu **API Gateway** (`http://localhost:3000`),
+    yang merutekan permintaan ke 3 service terpisah:
+    1. **Service Katalog Produk** (`/produk`) — 5 endpoint REST (publik)
+    2. **Service Pesanan** (`/pesanan`) — 5 endpoint REST (terproteksi JWT)
+    3. **Service Pembayaran** (`/pembayaran`) — 5 endpoint REST (terproteksi JWT)
+
+servers:
+  - url: http://localhost:3000
+    description: API Gateway (Single Entry Point)
+
+tags:
+  - name: Auth
+    description: Endpoint penerbitan token JWT untuk pengujian autentikasi
+  - name: Katalog Produk
+    description: Service Katalog Produk (5 endpoint REST, entitas Produk)
+  - name: Pesanan
+    description: Service Pesanan (5 endpoint REST, terproteksi JWT, entitas Pesanan)
+  - name: Pembayaran
+    description: Service Pembayaran (5 endpoint REST, terproteksi JWT, entitas Pembayaran)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT bertanda tangan HMAC-SHA256 (HS256) dengan klaim exp.
+
+  schemas:
+    Produk:
+      type: object
+      properties:
+        id:
+          type: string
+          example: PRD-001
+        sku:
+          type: string
+          example: LAP-001
+        nama:
+          type: string
+          example: Laptop Ultrabook 14 Inch
+        kategori:
+          type: string
+          example: Elektronik
+        harga:
+          type: number
+          example: 8500000
+        stok:
+          type: integer
+          example: 15
+        deskripsi:
+          type: string
+          example: Laptop ringan untuk mahasiswa dan developer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ProdukInput:
+      type: object
+      required: [nama, kategori, harga, stok]
+      properties:
+        sku:
+          type: string
+          example: MON-004
+        nama:
+          type: string
+          example: Monitor IPS 24 Inch
+        kategori:
+          type: string
+          example: Elektronik
+        harga:
+          type: number
+          minimum: 1
+          example: 2100000
+        stok:
+          type: integer
+          minimum: 0
+          example: 20
+        deskripsi:
+          type: string
+          example: Monitor Full HD 100Hz
+
+    Pesanan:
+      type: object
+      properties:
+        id:
+          type: string
+          example: ORD-001
+        user_id:
+          type: string
+          example: USR-001
+        nama_pelanggan:
+          type: string
+          example: Ahmad Fauzi
+        produk_id:
+          type: string
+          example: PRD-001
+        nama_produk_snapshot:
+          type: string
+          example: Laptop Ultrabook 14 Inch
+        harga_satuan_snapshot:
+          type: number
+          example: 8500000
+        jumlah:
+          type: integer
+          example: 1
+        total_harga:
+          type: number
+          example: 8500000
+        status:
+          type: string
+          enum: [PENDING, PAID, SHIPPED, COMPLETED, CANCELLED]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PesananInput:
+      type: object
+      required: [produk_id, jumlah]
+      properties:
+        produk_id:
+          type: string
+          example: PRD-001
+        jumlah:
+          type: integer
+          minimum: 1
+          example: 2
+        nama_pelanggan:
+          type: string
+          example: Ahmad Fauzi
+
+    Pembayaran:
+      type: object
+      properties:
+        id:
+          type: string
+          example: PAY-001
+        pesanan_id:
+          type: string
+          example: ORD-001
+        user_id:
+          type: string
+          example: USR-001
+        metode_pembayaran:
+          type: string
+          enum: [VIRTUAL_ACCOUNT, QRIS, TRANSFER_BANK, E_WALLET]
+        jumlah_bayar:
+          type: number
+          example: 8500000
+        status:
+          type: string
+          enum: [PENDING, PAID, FAILED, REFUNDED]
+        referensi_transaksi:
+          type: string
+          example: TRX-20261214-001
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PembayaranInput:
+      type: object
+      required: [pesanan_id, metode_pembayaran]
+      properties:
+        pesanan_id:
+          type: string
+          example: ORD-002
+        metode_pembayaran:
+          type: string
+          enum: [VIRTUAL_ACCOUNT, QRIS, TRANSFER_BANK, E_WALLET]
+          example: QRIS
+        jumlah_bayar:
+          type: number
+          example: 17000000
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        error:
+          type: string
+          example: NOT_FOUND
+        message:
+          type: string
+          example: Resource tidak ditemukan.
+
+paths:
+  /auth/token:
+    post:
+      tags: [Auth]
+      summary: Menerbitkan token JWT (valid atau kedaluwarsa untuk pengujian)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  example: USR-001
+                name:
+                  type: string
+                  example: Ahmad Fauzi
+                role:
+                  type: string
+                  example: customer
+                expired:
+                  type: boolean
+                  example: false
+      responses:
+        '200':
+          description: Token JWT berhasil diterbitkan
+
+  # ============================================================
+  # 1. SERVICE KATALOG PRODUK (5 ENDPOINT REST)
+  # ============================================================
+  /produk:
+    get:
+      tags: [Katalog Produk]
+      summary: 1. Mengambil daftar seluruh produk
+      parameters:
+        - in: query
+          name: kategori
+          schema:
+            type: string
+          description: Filter opsional berdasarkan kategori produk
+      responses:
+        '200':
+          description: Daftar produk berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  service: { type: string, example: katalog-produk-service }
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Produk' }
+        '500':
+          description: Kesalahan internal server
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    post:
+      tags: [Katalog Produk]
+      summary: 2. Menambahkan produk baru ke katalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProdukInput' }
+      responses:
+        '201':
+          description: Produk baru berhasil dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  message: { type: string }
+                  data: { $ref: '#/components/schemas/Produk' }
+        '400':
+          description: Validasi input gagal (harga <= 0, stok negatif, atau field wajib kosong)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /produk/{id}:
+    get:
+      tags: [Katalog Produk]
+      summary: 3. Mengambil detail satu produk berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+          example: PRD-001
+      responses:
+        '200':
+          description: Detail produk ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  data: { $ref: '#/components/schemas/Produk' }
+        '404':
+          description: Produk dengan ID tersebut tidak ditemukan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    put:
+      tags: [Katalog Produk]
+      summary: 4. Memperbarui data produk berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+          example: PRD-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProdukInput' }
+      responses:
+        '200':
+          description: Data produk berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  data: { $ref: '#/components/schemas/Produk' }
+        '400':
+          description: Data pembaruan tidak valid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: Produk tidak ditemukan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    delete:
+      tags: [Katalog Produk]
+      summary: 5. Menghapus produk berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+          example: PRD-001
+      responses:
+        '200':
+          description: Produk berhasil dihapus
+        '404':
+          description: Produk tidak ditemukan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  # ============================================================
+  # 2. SERVICE PESANAN (5 ENDPOINT REST — TERPROTEKSI JWT)
+  # ============================================================
+  /pesanan:
+    get:
+      tags: [Pesanan]
+      security: [{ BearerAuth: [] }]
+      summary: 1. Mengambil daftar seluruh pesanan
+      responses:
+        '200':
+          description: Daftar pesanan berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Pesanan' }
+        '401':
+          description: Token JWT tidak ada, tanda tangan tidak valid, atau kedaluwarsa
+
+    post:
+      tags: [Pesanan]
+      security: [{ BearerAuth: [] }]
+      summary: 2. Membuat pesanan baru (memvalidasi produk ke Service Katalog Produk)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PesananInput' }
+      responses:
+        '201':
+          description: Pesanan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  data: { $ref: '#/components/schemas/Pesanan' }
+        '400':
+          description: Input tidak valid atau stok tidak mencukupi
+        '401':
+          description: Token JWT tidak valid / tidak disertakan
+        '404':
+          description: Produk tidak ditemukan di Service Katalog Produk
+
+  /pesanan/{id}:
+    get:
+      tags: [Pesanan]
+      security: [{ BearerAuth: [] }]
+      summary: 3. Mengambil detail pesanan berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Detail pesanan ditemukan
+        '401':
+          description: Token JWT tidak valid / tidak disertakan
+        '404':
+          description: Pesanan tidak ditemukan
+
+    delete:
+      tags: [Pesanan]
+      security: [{ BearerAuth: [] }]
+      summary: 5. Menghapus/membatalkan pesanan berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Pesanan berhasil dihapus
+        '401':
+          description: Token JWT tidak valid
+        '404':
+          description: Pesanan tidak ditemukan
+
+  /pesanan/{id}/status:
+    put:
+      tags: [Pesanan]
+      security: [{ BearerAuth: [] }]
+      summary: 4. Memperbarui status pesanan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, PAID, SHIPPED, COMPLETED, CANCELLED]
+      responses:
+        '200':
+          description: Status pesanan diperbarui
+        '400':
+          description: Status tidak valid
+        '401':
+          description: Token JWT tidak valid
+        '404':
+          description: Pesanan tidak ditemukan
+
+  # ============================================================
+  # 3. SERVICE PEMBAYARAN (5 ENDPOINT REST — TERPROTEKSI JWT)
+  # ============================================================
+  /pembayaran:
+    get:
+      tags: [Pembayaran]
+      security: [{ BearerAuth: [] }]
+      summary: 1. Mengambil daftar transaksi pembayaran
+      responses:
+        '200':
+          description: Daftar pembayaran berhasil diambil
+        '401':
+          description: Token JWT tidak valid / kedaluwarsa / tidak disertakan
+
+    post:
+      tags: [Pembayaran]
+      security: [{ BearerAuth: [] }]
+      summary: 2. Membuat transaksi pembayaran baru (memvalidasi pesanan ke Service Pesanan)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PembayaranInput' }
+      responses:
+        '201':
+          description: Transaksi pembayaran berhasil dibuat
+        '400':
+          description: Metode pembayaran tidak valid atau nominal tidak cocok
+        '401':
+          description: Token JWT tidak valid / kedaluwarsa
+        '404':
+          description: Pesanan tidak ditemukan di Service Pesanan
+
+  /pembayaran/{id}:
+    get:
+      tags: [Pembayaran]
+      security: [{ BearerAuth: [] }]
+      summary: 3. Mengambil detail pembayaran berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Detail pembayaran ditemukan
+        '401':
+          description: Token JWT tidak valid / kedaluwarsa
+        '404':
+          description: Pembayaran tidak ditemukan
+
+    delete:
+      tags: [Pembayaran]
+      security: [{ BearerAuth: [] }]
+      summary: 5. Menghapus transaksi pembayaran berdasarkan ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Pembayaran berhasil dihapus
+        '401':
+          description: Token JWT tidak valid / kedaluwarsa
+        '404':
+          description: Pembayaran tidak ditemukan
+
+  /pembayaran/{id}/status:
+    put:
+      tags: [Pembayaran]
+      security: [{ BearerAuth: [] }]
+      summary: 4. Memperbarui status pembayaran (sinkronisasi PAID ke Service Pesanan)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, PAID, FAILED, REFUNDED]
+      responses:
+        '200':
+          description: Status pembayaran berhasil diperbarui
+        '400':
+          description: Status pembayaran tidak valid
+        '401':
+          description: Token JWT tidak valid atau kedaluwarsa
+        '404':
+          description: Pembayaran tidak ditemukan
